@@ -6,13 +6,26 @@ import streamlit.components.v1 as components
 # --- PAGE CONFIGURATION ---
 st.set_page_config(page_title="App Portal & User Management", layout="wide")
 
-# --- CONFIGURATION: REPLACE WITH YOUR STREAMLIT APP LINKS ---
-# Tip: Add "?embed=true" at the end of Streamlit Cloud URLs for cleaner embedding
-APP_1_NAME = "FarizahHanim 3D Molecular Viewer"
-APP_1_URL = "https://projectdockingwife-hbpuxhv6x83rehy798skky.streamlit.app/?embed=true"
+# Hide hover fullscreen buttons on elements
+st.markdown(
+    """
+    <style>
+    [data-testid="StyledFullScreenButton"],
+    [data-testid="stElementToolbarButton"] {
+        display: none !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
-APP_2_NAME = "Autodocks Application"
-APP_2_URL = "https://projectdockingwife-d3ixmb8ce5hnhpacv7emif.streamlit.app/?embed=true"
+# --- CONFIGURATION: REPLACE WITH YOUR PUBLIC STREAMLIT APP LINKS ---
+# Keep "/?embed=true" at the end of public Streamlit Community Cloud URLs
+APP_1_NAME = "Sales Analytics Dashboard"
+APP_1_URL = "https://your-first-app.streamlit.app/?embed=true"
+
+APP_2_NAME = "Inventory Forecasting Tool"
+APP_2_URL = "https://your-second-app.streamlit.app/?embed=true"
 
 DB_FILE = "users.db"
 
@@ -32,7 +45,6 @@ def init_db():
             role TEXT NOT NULL
         )
     """)
-    # Create default admin if it doesn't exist
     c.execute("SELECT * FROM users WHERE username = 'admin'")
     if not c.fetchone():
         c.execute(
@@ -68,7 +80,7 @@ def authenticate_user(username: str, password: str):
     )
     user = c.fetchone()
     conn.close()
-    return user  # Returns (username, role) or None
+    return user
 
 
 def get_all_users():
@@ -98,7 +110,9 @@ if "username" not in st.session_state:
 if "role" not in st.session_state:
     st.session_state.role = None
 if "active_app" not in st.session_state:
-    st.session_state.active_app = None  # None = Main Hub, otherwise holds URL
+    st.session_state.active_app = None
+if "active_app_name" not in st.session_state:
+    st.session_state.active_app_name = ""
 
 
 def logout():
@@ -106,6 +120,7 @@ def logout():
     st.session_state.username = None
     st.session_state.role = None
     st.session_state.active_app = None
+    st.session_state.active_app_name = ""
     st.rerun()
 
 
@@ -151,7 +166,6 @@ if not st.session_state.logged_in:
 
 # --- VIEW 2: AUTHENTICATED PORTAL ---
 else:
-    # Sidebar Navigation & Session Controls
     with st.sidebar:
         st.write(f"Signed in as: **{st.session_state.username}**")
         st.badge(st.session_state.role.upper())
@@ -167,7 +181,7 @@ else:
 
     # SUB-VIEW A: EMBEDDED STREAMLIT APP
     if st.session_state.active_app is not None:
-        top_col1, top_col2 = st.columns([1, 5])
+        top_col1, top_col2 = st.columns([1.2, 5])
         with top_col1:
             if st.button("← Back to Main Page", key="top_back_btn"):
                 st.session_state.active_app = None
@@ -175,7 +189,6 @@ else:
         with top_col2:
             st.subheader(f"Viewing: {st.session_state.active_app_name}")
 
-        # Embed the target Streamlit app inside the main container
         components.iframe(st.session_state.active_app, height=800, scrolling=True)
 
     # SUB-VIEW B: MAIN HUB & ADMIN PANEL
