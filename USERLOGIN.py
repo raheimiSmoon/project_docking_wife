@@ -4,7 +4,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 # --- PAGE CONFIGURATION ---
-st.set_page_config(page_title="App Portal & User Management", layout="wide")
+st.set_page_config(page_title="NSB Biotools", layout="wide")
 
 # Hide hover fullscreen buttons on parent elements & block bottom-right iframe badge clicks
 st.markdown(
@@ -57,7 +57,7 @@ def init_db():
     if not c.fetchone():
         c.execute(
             "INSERT INTO users (username, password, role) VALUES (?, ?, ?)",
-            ("admin", hash_password("admin123"), "admin"),
+            ("admin", hash_password("admin456"), "admin"),
         )
     conn.commit()
     conn.close()
@@ -134,8 +134,8 @@ def logout():
 
 # --- VIEW 1: LOGIN & SIGN UP SCREEN ---
 if not st.session_state.logged_in:
-    st.title("Welcome to the App Portal")
-    st.caption("Default Admin Login: `admin` / `admin123`")
+    st.title("Welcome to the NSB Biotools")
+    st.caption("Default Admin Login: `****` / `****`")
 
     tab_login, tab_signup = st.tabs(["Sign In", "Sign Up"])
 
