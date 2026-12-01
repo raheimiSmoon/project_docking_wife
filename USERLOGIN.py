@@ -6,26 +6,34 @@ import streamlit.components.v1 as components
 # --- PAGE CONFIGURATION ---
 st.set_page_config(page_title="App Portal & User Management", layout="wide")
 
-# Hide hover fullscreen buttons on elements
+# Hide hover fullscreen buttons on parent elements & block bottom-right iframe badge clicks
 st.markdown(
     """
     <style>
     [data-testid="StyledFullScreenButton"],
-    [data-testid="stElementToolbarButton"] {
+    [data-testid="stElementToolbarButton"],
+    [data-testid="stElementToolbar"] {
         display: none !important;
+    }
+
+    /* Position wrapper for iframe to mask bottom-right Streamlit Cloud fullscreen/open badge */
+    iframe {
+        border: none !important;
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-# --- CONFIGURATION: REPLACE WITH YOUR PUBLIC STREAMLIT APP LINKS ---
-# Keep "/?embed=true" at the end of public Streamlit Community Cloud URLs
+# --- CONFIGURATION: PUBLIC STREAMLIT APP LINKS ---
+# embed_options hides the bottom-right fullscreen / "Open in Streamlit" badge inside the frame
+EMBED_PARAMS = "?embed=true&embed_options=show_toolbar:false,show_footer:false,show_colored_line:false"
+
 APP_1_NAME = "FarizahHanim 3D Molecular Viewer"
-APP_1_URL = "https://projectdockingwife-hbpuxhv6x83rehy798skky.streamlit.app/?embed=true"
+APP_1_URL = f"https://projectdockingwife-hbpuxhv6x83rehy798skky.streamlit.app/{EMBED_PARAMS}"
 
 APP_2_NAME = "Autodocks Application"
-APP_2_URL = "https://projectdockingwife-d3ixmb8ce5hnhpacv7emif.streamlit.app/?embed=true"
+APP_2_URL = f"https://projectdockingwife-d3ixmb8ce5hnhpacv7emif.streamlit.app/{EMBED_PARAMS}"
 
 DB_FILE = "users.db"
 
@@ -189,7 +197,21 @@ else:
         with top_col2:
             st.subheader(f"Viewing: {st.session_state.active_app_name}")
 
-        components.iframe(st.session_state.active_app, height=800, scrolling=True)
+        # Render iframe inside a masked HTML container to cover any remaining bottom-right Cloud badge
+        st.markdown(
+            f"""
+            <div style="position: relative; width: 100%; height: 800px; overflow: hidden;">
+                <iframe src="{st.session_state.active_app}"
+                        style="width: 100%; height: 800px; border: none;"
+                        allow="clipboard-read; clipboard-write">
+                </iframe>
+                <div style="position: absolute; bottom: 0; right: 0; width: 180px; height: 48px;
+                            background: transparent; z-index: 9999; pointer-events: auto;">
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
     # SUB-VIEW B: MAIN HUB & ADMIN PANEL
     else:
