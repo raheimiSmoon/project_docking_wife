@@ -314,8 +314,11 @@ with col_right:
             "opacity": 0.35 if st.session_state.models else 0.5,
         })
 
-        view.zoomTo() if not st.session_state.models else view.zoomTo({"model": 1})
-        components.html(view._make_html(), height=580)
+        view.zoomTo()
+        html_str = view._make_html()
+        if st.session_state.models:
+            html_str = html_str.replace("viewer.zoomTo();", "viewer.zoomTo({model: 1});")
+        components.html(html_str, height=580)
     else:
         st.info("Upload a receptor file on the left to inspect the protein and configure the Vina grid box.")
 
