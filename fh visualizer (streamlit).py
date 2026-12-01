@@ -1,67 +1,62 @@
 import hmac
 import streamlit as st
-
-def check_password():
-    """Returns `True` if the user had a correct password."""
-
-    def login_form():
-        with st.form("Credentials"):
-            st.text_input("Username", key="username")
-            st.text_input("Password", type="password", key="password")
-            st.form_submit_button("Log in", on_click=password_entered)
-
-    def password_entered():
-        username = st.session_state["username"]
-        password = st.session_state["password"]
-        
-        if (
-            username in st.secrets["passwords"]
-            and hmac.compare_digest(password, st.secrets["passwords"][username])
-        ):
-            st.session_state["password_correct"] = True
-            del st.session_state["password"]  # Don't store password in session state
-            del st.session_state["username"]
-        else:
-            st.session_state["password_correct"] = False
-
-    # Return True if the username + password is validated
-    if st.session_state.get("password_correct", False):
-        return True
-
-    # Show inputs for username + password
-    login_form()
-    if "password_correct" in st.session_state:
-        st.error("😕 User not known or password incorrect")
-    return False
-
-# --- STOP EXECUTION IF NOT LOGGED IN ---
-if not check_password():
-    st.stop()
-
-# --- YOUR MAIN APP STARTS HERE ---
-st.title("Welcome to the Protected App!")
-st.write("Only logged-in users can see this.")
-
-if st.sidebar.button("Log out"):
-    st.session_state["password_correct"] = False
-    st.rerun()
-#gate
-import streamlit as st
 import streamlit.components.v1 as components
 
-# Configure Streamlit to use wide layout and remove excess padding
+# 1. st.set_page_config MUST be the very first Streamlit call
 st.set_page_config(
     page_title="FarizahHanim 3D Visualizer",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
-# Remove default Streamlit top/bottom padding so the visualizer fills the screen cleanly
+# 2. Authentication Gate
+def check_password():
+    """Returns `True` if the user had a correct password."""
+
+    def login_form():
+        # Center the login box cleanly on the wide screen
+        _, col2, _ = st.columns([1, 1.5, 1])
+        with col2:
+            st.markdown("### 🔒 FarizahHanim 3D Visualizer")
+            with st.form("Credentials"):
+                st.text_input("Username", key="username")
+                st.text_input("Password", type="password", key="password")
+                st.form_submit_button("Log in", on_click=password_entered, use_container_width=True)
+
+    def password_entered():
+        username = st.session_state["username"]
+        password = st.session_state["password"]
+
+        if (
+            username in st.secrets["passwords"]
+            and hmac.compare_digest(password, st.secrets["passwords"][username])
+        ):
+            st.session_state["password_correct"] = True
+            del st.session_state["password"]
+            del st.session_state["username"]
+        else:
+            st.session_state["password_correct"] = False
+
+    if st.session_state.get("password_correct", False):
+        return True
+
+    login_form()
+    if "password_correct" in st.session_state:
+        _, col2, _ = st.columns([1, 1.5, 1])
+        with col2:
+            st.error("😕 User not known or password incorrect")
+    return False
+
+# Stop execution here if not logged in
+if not check_password():
+    st.stop()
+
+# 3. Main App Layout & Styling (Only runs after login)
 st.markdown(
     """
     <style>
         .block-container {
-            padding-top: 1rem;
+            padding-top: 0.75rem;
             padding-bottom: 0rem;
             padding-left: 1rem;
             padding-right: 1rem;
@@ -72,6 +67,13 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+# Top bar with right-aligned Log out button (since header/sidebar toggle is hidden)
+_, logout_col = st.columns([11, 1])
+with logout_col:
+    if st.button("Log out", use_container_width=True):
+        st.session_state["password_correct"] = False
+        st.rerun()
 
 html_code = r"""<!DOCTYPE html>
 <html lang="en">
