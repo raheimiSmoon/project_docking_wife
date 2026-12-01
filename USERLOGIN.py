@@ -57,7 +57,7 @@ def init_db():
     if not c.fetchone():
         c.execute(
             "INSERT INTO users (username, password, role) VALUES (?, ?, ?)",
-            ("admin", hash_password("admin456"), "admin"),
+            ("admin", hash_password("admin@123"), "admin"),
         )
     conn.commit()
     conn.close()
