@@ -21,11 +21,11 @@ st.markdown(
 
 # --- CONFIGURATION: REPLACE WITH YOUR PUBLIC STREAMLIT APP LINKS ---
 # Keep "/?embed=true" at the end of public Streamlit Community Cloud URLs
-APP_1_NAME = "Sales Analytics Dashboard"
-APP_1_URL = "https://your-first-app.streamlit.app/?embed=true"
+APP_1_NAME = "FarizahHanim 3D Molecular Viewer"
+APP_1_URL = "https://projectdockingwife-hbpuxhv6x83rehy798skky.streamlit.app/?embed=true"
 
-APP_2_NAME = "Inventory Forecasting Tool"
-APP_2_URL = "https://your-second-app.streamlit.app/?embed=true"
+APP_2_NAME = "Autodocks Application"
+APP_2_URL = "https://projectdockingwife-d3ixmb8ce5hnhpacv7emif.streamlit.app/?embed=true"
 
 DB_FILE = "users.db"
 
