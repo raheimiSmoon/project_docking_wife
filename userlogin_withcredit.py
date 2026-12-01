@@ -31,7 +31,7 @@ APP_1_COST = 1  # Credits required to open App 1
 
 APP_2_NAME = "Autodocks Application"
 APP_2_URL = f"https://projectdockingwife-d3ixmb8ce5hnhpacv7emif.streamlit.app/{EMBED_PARAMS}"
-APP_2_COST = 2  # Credits required to open App 2
+APP_2_COST = 1  # Credits required to open App 2
 
 DB_FILE = "users.db"
 DEFAULT_CREDITS = 5  # Starting credits for every newly registered user
@@ -186,7 +186,7 @@ def launch_app(app_name: str, app_url: str, cost: int):
 
 # --- VIEW 1: LOGIN & SIGN UP SCREEN ---
 if not st.session_state.logged_in:
-    st.title("Welcome to the App Portal")
+    st.title("Welcome to the NSB Biotools")
 
     tab_login, tab_signup = st.tabs(["Sign In", "Sign Up"])
 
@@ -273,7 +273,7 @@ else:
 
     # SUB-VIEW B: MAIN HUB & ADMIN PANEL
     else:
-        st.title("Main Application Hub")
+        st.title("NSB Biotools")
 
         if st.session_state.role != "admin":
             if current_credits > 0:
