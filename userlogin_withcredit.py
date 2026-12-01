@@ -3,7 +3,7 @@ import sqlite3
 import streamlit as st
 
 # --- PAGE CONFIGURATION ---
-st.set_page_config(page_title="App Portal & User Management", layout="wide")
+st.set_page_config(page_title="NSB Biotools", layout="wide")
 
 # Hide hover fullscreen buttons on parent elements
 st.markdown(
