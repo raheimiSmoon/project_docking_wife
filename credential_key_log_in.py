@@ -1,4 +1,5 @@
 import hashlib
+import os
 import secrets
 import smtplib
 import sqlite3
@@ -39,19 +40,30 @@ APP_2_COST = 1
 DB_FILE = "users.db"
 DEFAULT_CREDITS = 5
 
-# --- EMAIL & APP URL CONFIGURATION ---
-# Recommended: Store these in Streamlit Secrets (.streamlit/secrets.toml)
-APP_BASE_URL = st.secrets.get("APP_BASE_URL", "http://localhost:8501").rstrip("/")
-ADMIN_EMAIL = st.secrets.get("ADMIN_EMAIL", "admin@yourdomain.com")
-SMTP_SERVER = st.secrets.get("SMTP_SERVER", "smtp.gmail.com")
-SMTP_PORT = int(st.secrets.get("SMTP_PORT", 587))
-SMTP_USER = st.secrets.get("SMTP_USER", "your_sender_email@gmail.com")
-SMTP_PASSWORD = st.secrets.get("SMTP_PASSWORD", "your_16_char_app_password")
+
+# --- SAFE SECRET LOADER ---
+def get_config(key: str, default: str) -> str:
+    try:
+        if key in st.secrets:
+            return str(st.secrets[key])
+    except Exception:
+        pass
+    return os.environ.get(key, default)
+
+
+APP_BASE_URL = get_config("APP_BASE_URL", "http://localhost:8501").rstrip("/")
+ADMIN_EMAIL = get_config("ADMIN_EMAIL", "raheimi.spirit@gmail.com")
+SMTP_SERVER = get_config("SMTP_SERVER", "smtp.gmail.com")
+SMTP_PORT = int(get_config("SMTP_PORT", "587"))
+SMTP_USER = get_config("SMTP_USER", "")
+SMTP_PASSWORD = get_config("SMTP_PASSWORD", "")
 
 
 # --- EMAIL HELPER FUNCTIONS ---
 def send_email(to_email: str, subject: str, body: str) -> tuple[bool, str]:
     """Sends an email via SMTP. Returns (success, error_message)."""
+    if not SMTP_USER or not SMTP_PASSWORD:
+        return False, "SMTP_USER or SMTP_PASSWORD is not configured in Streamlit Secrets."
     try:
         msg = EmailMessage()
         msg["Subject"] = subject
@@ -59,7 +71,7 @@ def send_email(to_email: str, subject: str, body: str) -> tuple[bool, str]:
         msg["To"] = to_email
         msg.set_content(body)
 
-        with smtplib.SMTP(SMTP_SERVER, SMTP_PORT) as server:
+        with smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=15) as server:
             server.starttls()
             server.login(SMTP_USER, SMTP_PASSWORD)
             server.send_message(msg)
@@ -122,7 +134,7 @@ def init_db():
     c.execute("PRAGMA table_info(users)")
     columns = [col[1] for col in c.fetchall()]
     if "email" not in columns:
-        # Rename legacy table if an old schema exists without email
+        c.execute("DROP TABLE IF EXISTS users_legacy_backup")
         c.execute("ALTER TABLE users RENAME TO users_legacy_backup")
         c.execute(f"""
             CREATE TABLE users (
@@ -146,7 +158,7 @@ def init_db():
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                ADMIN_EMAIL.lower(),
+                ADMIN_EMAIL.strip().lower(),
                 "System Administrator",
                 "NSB Biotools",
                 hash_password("admin123"),
@@ -394,7 +406,7 @@ if not st.session_state.logged_in:
                             )
                         else:
                             st.warning(
-                                "Your request was saved, though the automatic email notification failed. "
+                                f"Your request was saved, though email sending is not configured yet ({err}). "
                                 "An administrator can still approve your account from the portal."
                             )
                     else:
