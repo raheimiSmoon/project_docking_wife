@@ -42,7 +42,7 @@ DEFAULT_CREDITS = 5
 # --- EMAIL & APP URL CONFIGURATION ---
 # Recommended: Store these in Streamlit Secrets (.streamlit/secrets.toml)
 APP_BASE_URL = st.secrets.get("APP_BASE_URL", "http://localhost:8501").rstrip("/")
-ADMIN_EMAIL = st.secrets.get("ADMIN_EMAIL", "raheimi.spirit@gmail.com")
+ADMIN_EMAIL = st.secrets.get("ADMIN_EMAIL", "admin@yourdomain.com")
 SMTP_SERVER = st.secrets.get("SMTP_SERVER", "smtp.gmail.com")
 SMTP_PORT = int(st.secrets.get("SMTP_PORT", 587))
 SMTP_USER = st.secrets.get("SMTP_USER", "your_sender_email@gmail.com")
